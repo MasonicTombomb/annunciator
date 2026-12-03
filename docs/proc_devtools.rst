@@ -24,7 +24,8 @@ Define a message catalogue in a module. Refer to :doc:`proc_catalogue`.
 
       annunciator --import myapp.messages lint src/myapp
 
-2. Correct each finding of the types ``undefined`` and ``missing-field``.
+2. Correct each finding of the types ``undefined``, ``missing-field`` and
+   ``changing-key``.
 3. Examine each finding of the type ``unused``. Remove the definition if
    the message is no longer necessary.
 4. Do step 1 again.
@@ -32,8 +33,8 @@ Define a message catalogue in a module. Refer to :doc:`proc_catalogue`.
 .. rubric:: Result
 
 The command shows one line for each finding. :numref:`tab-lint` gives the
-types. The exit status is 1 if the command found an ``undefined`` or a
-``missing-field`` problem.
+types. The exit status is 1 if the command found an ``undefined``, a
+``missing-field`` or a ``changing-key`` problem.
 
 .. code-block:: text
 
@@ -55,6 +56,12 @@ types. The exit status is 1 if the command found an ``undefined`` or a
    * - ``missing-field``
      - A call gives a code but gives no value for a replacement field. At
        run time, the message shows the field name in braces.
+   * - ``changing-key``
+     - A call of ``once``, ``every`` or ``throttle`` makes its message text
+       at run time, for example with an f-string, and gives no ``key``.
+       Each call then has a new key. The method does not limit the
+       records, and the memory use increases. Give a ``key``, or give
+       the values as ``%`` arguments.
    * - ``unused``
      - A catalogue defines a code that the source code does not use.
 

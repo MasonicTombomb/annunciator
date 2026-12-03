@@ -66,6 +66,33 @@ _RESERVED = frozenset({
 })
 
 
+#: The position of the message text in ``once``, ``every`` and ``throttle``.
+_REPEAT_MESSAGE_INDEX = {"once": 1, "every": 2, "throttle": 2}
+
+
+def _changing_key(node: ast.Call) -> bool:
+    """Return ``True`` for ``once``, ``every`` or ``throttle`` without ``key``
+    and with a message text that the program makes at run time.
+
+    The default key is the message text. An f-string makes a new key for
+    each call. Then the method does not limit the records, and the table of
+    keys becomes larger until the process stops.
+    """
+    if not isinstance(node.func, ast.Attribute):
+        return False
+    index = _REPEAT_MESSAGE_INDEX.get(node.func.attr)
+    if index is None or any(k.arg == "key" for k in node.keywords):
+        return False
+    message = next(
+        (k.value for k in node.keywords if k.arg == "message"),
+        node.args[index] if len(node.args) > index else None,
+    )
+    return isinstance(message, (ast.JoinedStr, ast.BinOp, ast.Call)) and not (
+        isinstance(message, ast.JoinedStr)
+        and not any(isinstance(v, ast.FormattedValue) for v in message.values)
+    )
+
+
 @dataclass(frozen=True)
 class LintFinding:
     """One finding of the static check.
@@ -77,8 +104,8 @@ class LintFinding:
     line : int
         The line number, or 0 for ``unused``.
     kind : str
-        ``"undefined"``, ``"missing-field"``, ``"unused"`` or
-        ``"syntax"``.
+        ``"undefined"``, ``"missing-field"``, ``"changing-key"``,
+        ``"unused"`` or ``"syntax"``.
     code : str
         The message code.
     detail : str
@@ -250,6 +277,13 @@ def lint_paths(
         reported: Set[int] = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Call):
+                if _changing_key(node):
+                    findings.append(
+                        LintFinding(
+                            str(file), node.lineno, "changing-key", "-",
+                            f"{_callee_name(node)}() needs key= for this message text",
+                        )
+                    )
                 call_code: Optional[str] = None
                 is_event = (
                     isinstance(node.func, ast.Attribute)
