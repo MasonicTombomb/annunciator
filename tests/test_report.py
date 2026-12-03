@@ -26,3 +26,13 @@ def test_new_code_without_catalogue_format_is_not_a_regression():
     first = [Event("INFO", "start")]
     assert not compare_runs(first, first + [Event("INFO", "b", code="DB-TIMEOUT")]).regression
     assert compare_runs(first, first + [Event("WARNING", "w", code="APP-W-0001")]).regression
+
+
+def test_select_events_accepts_a_time_without_a_time_zone():
+    import datetime as dt
+
+    from annunciator.report import select_events
+
+    event = Event("INFO", "a", timestamp=dt.datetime(2026, 12, 2, tzinfo=dt.timezone.utc))
+    assert list(select_events([event], since=dt.datetime(2026, 12, 1))) == [event]
+    assert list(select_events([event], until=dt.datetime(2026, 12, 1))) == []
