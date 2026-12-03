@@ -87,6 +87,14 @@ Change record
      - 1.1.6
      - Changed the applicable software version to 1.1.6. Version 1.1.5 was
        not released. The procedures did not change.
+   * - 8
+     - 2026-12-03
+     - 1.1.7
+     - Added the finding type ``changing-key`` to :doc:`proc_devtools`.
+       Added the exit status 65 to :doc:`ref_cli`. Added the run status
+       ``interrupted`` to :doc:`ref_formats`. Changed :doc:`proc_robust`:
+       ``check_finite`` counts a text or ``None`` as a value that is not
+       finite.
 
 Applicability
 -------------

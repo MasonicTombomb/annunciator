@@ -247,6 +247,8 @@ Exit status
        ``CRITICAL``.
    * - 64
      - The command line is not correct.
+   * - 65
+     - A file is not UTF-8 text. The commands read only UTF-8 files.
    * - 66
      - The interface cannot import a module or cannot read a file.
    * - Other

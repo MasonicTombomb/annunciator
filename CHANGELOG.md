@@ -1,5 +1,36 @@
 # Change record
 
+## 1.1.7 (2026-12-03)
+
+Fixed:
+
+- `check_finite` counts a text, `None` or a different object as a value
+  that is not finite. Before, `check_finite(["1.5", 2.0])` ended in
+  `RecursionError` and `check_finite([None, 1.0])` raised `TypeError`.
+- `annunciator diff` (`compare_runs`): a new code that does not have the
+  catalogue format (for example `DB-TIMEOUT`) is not a regression. Before,
+  such a code gave a regression and the exit status 1.
+- `annunciator report`, `view`, `diff` and `verify`: a file that is not
+  UTF-8 text gives one line of text and the exit status 65. Before, the
+  command stopped with a traceback.
+- `select_events`: `since` and `until` without a time zone are UTC.
+  Before, they raised `TypeError`.
+- `Run`: a run that `KeyboardInterrupt` (Ctrl+C) stops has the status
+  `interrupted`. Before, its status was `completed`.
+- `file_chain`: at the start, a last line that is not JSON (for example a
+  plain text log) starts a new chain at once. Before, the library read the
+  whole file into memory. An incomplete last line is ignored.
+
+Added:
+
+- `annunciator lint` finding `changing-key`: a call of `once`, `every` or
+  `throttle` that makes its message text at run time (f-string, `%` or
+  `.format`) and gives no `key=`. Such a call does not limit the records
+  and uses more memory for each call.
+- Tests of the soft checks, the command-line interface, the run status,
+  `compare_runs`, `select_events` and the chain start.
+- User manual ANN-UM-001, Issue 8.
+
 ## 1.1.6 (2026-12-03)
 
 Version 1.1.6 contains all changes of 1.1.5. The release workflow of
