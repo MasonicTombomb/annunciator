@@ -59,7 +59,8 @@ Python 3.9 or later is necessary. On Python 3.9 and 3.10, install the extra
    The workflow starts only for a tag that starts with a lowercase `v`.
 
 The workflow `.github/workflows/release.yml` builds the sdist and wheel,
-tests them on Linux, Windows and macOS, publishes to PyPI, creates a GitHub
+runs the tests and the doctests on the wheel on Linux, Windows and macOS
+(Python 3.9 and 3.13), publishes to PyPI only if they pass, creates a GitHub
 release with the files attached and builds a conda package.
 
 ## Quick start

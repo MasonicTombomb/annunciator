@@ -56,6 +56,9 @@ jobs:
           - os: ubuntu-24.04
             python: "3.9"
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tests
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
@@ -70,6 +73,13 @@ jobs:
           python -c "import annunciator; print(annunciator.__version__)"
           annunciator --version
           annunciator demo
+      - name: Run the tests and the doctests on the installed wheel
+        shell: bash
+        run: |
+          python -m pip install pytest
+          python -m pytest -q tests
+          # sphinxext needs Sphinx, which is only in the docs extra.
+          python -m pytest -q --doctest-modules --pyargs annunciator --ignore-glob="*sphinxext.py"
 
   pypi:
     name: Publish to PyPI
