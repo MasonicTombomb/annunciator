@@ -100,18 +100,23 @@ def _last_link(path: Path) -> Tuple[int, str]:
             end = stream.seek(0, os.SEEK_END)
             while True:
                 # A record can be longer than the block: read more until a
-                # complete record is found. That record decides: a file
+                # complete record is found. The last record decides: a file
                 # without chain data is not read to its start.
                 start = max(end - block, 0)
                 stream.seek(start)
-                lines = stream.read(end - start).splitlines()
+                chunk = stream.read(end - start)
+                lines = chunk.splitlines()
                 if start > 0:
                     lines = lines[1:]  # the first line can be incomplete
-                for line in reversed(lines):
+                for index in range(len(lines) - 1, -1, -1):
+                    if not lines[index].strip():
+                        continue
                     try:
-                        data = json.loads(line)
+                        data = json.loads(lines[index])
                     except ValueError:
-                        continue  # an empty or incomplete line
+                        if index == len(lines) - 1 and not chunk.endswith(b"\n"):
+                            continue  # a write that stopped before its end
+                        return 0, GENESIS  # a line that is not JSON
                     try:
                         chain = data["chain"]
                         return int(chain["seq"]), str(chain["hash"])
