@@ -94,21 +94,29 @@ def _digest(previous: str, seq: int, body: str, key: Optional[bytes]) -> str:
 
 def _last_link(path: Path) -> Tuple[int, str]:
     """Return the sequence number and the hash of the last record of a file."""
+    block = 65536
     try:
         with path.open("rb") as stream:
-            stream.seek(0, os.SEEK_END)
-            size = stream.tell()
-            stream.seek(max(size - 65536, 0))
-            tail = stream.read().decode("utf-8", errors="replace")
+            end = stream.seek(0, os.SEEK_END)
+            while True:
+                # A record can be longer than the block: read more until a
+                # complete record is found.
+                start = max(end - block, 0)
+                stream.seek(start)
+                lines = stream.read(end - start).splitlines()
+                if start > 0:
+                    lines = lines[1:]  # the first line can be incomplete
+                for line in reversed(lines):
+                    try:
+                        chain = json.loads(line).get("chain")
+                        return int(chain["seq"]), str(chain["hash"])
+                    except (ValueError, TypeError, KeyError, AttributeError):
+                        continue
+                if start == 0:
+                    return 0, GENESIS
+                block *= 4
     except OSError:
         return 0, GENESIS
-    for line in reversed(tail.splitlines()):
-        try:
-            chain = json.loads(line).get("chain")
-            return int(chain["seq"]), str(chain["hash"])
-        except (ValueError, TypeError, KeyError, AttributeError):
-            continue
-    return 0, GENESIS
 
 
 class ChainFormatter(JsonFormatter):
