@@ -76,10 +76,9 @@ jobs:
       - name: Run the tests and the doctests on the installed wheel
         shell: bash
         run: |
-          python -m pip install pytest
+          python -m pip install pytest docutils
           python -m pytest -q tests
-          # sphinxext needs Sphinx, which is only in the docs extra.
-          python -m pytest -q --doctest-modules --pyargs annunciator --ignore-glob="*sphinxext.py"
+          python -m pytest -q --doctest-modules --pyargs annunciator
 
   pypi:
     name: Publish to PyPI
