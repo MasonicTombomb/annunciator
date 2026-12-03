@@ -56,16 +56,6 @@ DEFAULT_REDACT_KEYS: Tuple[str, ...] = (
 )
 
 
-def _decision(record: logging.LogRecord, owner: object) -> Dict[int, bool]:
-    """Return the store of filter decisions of a record.
-
-    A filter with state must give the same answer when two handlers send
-    the same record to it.
-    """
-    store = record.__dict__.setdefault("_ann_decisions", {})
-    return store
-
-
 class ContextFilter(logging.Filter):
     """Filter that adds the context data to each record.
 
@@ -279,7 +269,8 @@ class DuplicateFilter(logging.Filter):
         """Return ``False`` for an equal record in the time window."""
         if self.exempt_from is not None and record.levelno >= self.exempt_from:
             return True
-        decisions = _decision(record, self)
+        # Give the same answer when two handlers send the same record.
+        decisions = record.__dict__.setdefault("_ann_decisions", {})
         if id(self) in decisions:
             return decisions[id(self)]
         try:
@@ -358,7 +349,8 @@ class RateLimitFilter(logging.Filter):
         """Return ``False`` if no token is available."""
         if self.exempt_from is not None and record.levelno >= self.exempt_from:
             return True
-        decisions = _decision(record, self)
+        # Give the same answer when two handlers send the same record.
+        decisions = record.__dict__.setdefault("_ann_decisions", {})
         if id(self) in decisions:
             return decisions[id(self)]
         with self._lock:
