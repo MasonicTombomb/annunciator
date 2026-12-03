@@ -77,11 +77,11 @@ The library is installed. Do the procedure
    You can also use these sources:
 
    * GitHub. To install a specified version, give its tag, for example
-     ``v1.1.5``:
+     ``v1.1.6``:
 
      .. code-block:: console
 
-        python -m pip install "git+https://github.com/MasonicTombomb/annunciator.git@v1.1.5"
+        python -m pip install "git+https://github.com/MasonicTombomb/annunciator.git@v1.1.6"
 
    * The conda channel ``MasonicTombomb`` on anaconda.org:
 

@@ -15,7 +15,7 @@ copyright = "2026, Tom Scott"
 version = __version__
 release = __version__
 document_number = "ANN-UM-001"
-document_issue = "6"
+document_issue = "7"
 document_date = "2026-12-03"
 today = document_date
 
