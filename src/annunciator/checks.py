@@ -205,6 +205,8 @@ def _count_not_finite(value: Any) -> int:
             pass
     if isinstance(value, (int, float)):
         return 0 if math.isfinite(value) else 1
+    if isinstance(value, (str, bytes)) or not hasattr(value, "__iter__"):
+        return 1  # text, None and other objects are not finite numbers
     count = 0
     for item in value:
         try:
@@ -227,7 +229,8 @@ def check_finite(
 
     The check fails if the data contain NaN or infinite values. It
     accepts one number, a sequence, a sequence of sequences or a NumPy
-    array.
+    array. A text, ``None`` or a different object in the data is not a
+    finite number: the check counts it as a failure.
 
     Parameters
     ----------
