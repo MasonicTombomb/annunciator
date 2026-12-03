@@ -42,14 +42,45 @@ python -m pip install "git+https://github.com/MasonicTombomb/annunciator.git"
 python -m pip install "git+https://github.com/MasonicTombomb/annunciator.git@v1.1.7"
 ```
 
-With uv: `uv pip install annunciator`. With conda (channel `MasonicTombomb`
-on anaconda.org): `conda install -c MasonicTombomb annunciator`. In a conda
-environment, `pip install` as above also works.
+With conda or mamba, from the channel `MasonicTombomb` on anaconda.org:
+
+```console
+conda install -c MasonicTombomb annunciator
+mamba install -c MasonicTombomb annunciator
+```
+
+To make a new environment with it: `conda create -n myenv -c MasonicTombomb
+annunciator`. The package is `noarch`: one package for all platforms. In a
+conda environment, `pip install` as above also works.
+
+With uv: `uv pip install annunciator`.
 
 From a local clone: `python -m pip install .`
 
 Python 3.9 or later is necessary. On Python 3.9 and 3.10, install the extra
 `toml` to read TOML files: `python -m pip install "annunciator[toml]"`.
+
+## Command-line interface
+
+The command `annunciator` (or `python -m annunciator`) works with log files
+in JSON Lines format and with message catalogues:
+
+| Command | What it does |
+| --- | --- |
+| `report PATH` | Summary of a log: counts by severity and code, distinct failures. `--html FILE` writes an HTML report. |
+| `view PATH` | Shows the events. `--csv FILE` writes them to a CSV file. |
+| `diff FIRST SECOND` | Compares two runs. Exit status 1 if the second run has new problems. |
+| `verify PATH` | Examines a tamper-evident log (`file_chain`). Exit status 1 if the chain is broken. |
+| `lint PATHS` | Examines the message codes in Python source code, and calls of `once`, `every` and `throttle` that need `key=`. |
+| `catalogue`, `explain CODE` | Shows the message definitions. |
+| `check-config PATH` | Examines a TOML or JSON configuration file. |
+| `demo` | Shows an example of each severity. |
+
+`report` and `view` select events with `--min-severity`, `--code`,
+`--logger`, `--text` and `--fingerprint`. The exit status of `report` is 0,
+1 (errors) or 2 (critical errors), so a script can stop after a bad run.
+The commands read only UTF-8 files (exit status 65 for other files). The
+manual gives all options and exit statuses.
 
 ## Release
 
@@ -61,7 +92,11 @@ Python 3.9 or later is necessary. On Python 3.9 and 3.10, install the extra
 The workflow `.github/workflows/release.yml` builds the sdist and wheel,
 runs the tests and the doctests on the wheel on Linux, Windows and macOS
 (Python 3.9 and 3.13), publishes to PyPI only if they pass, creates a GitHub
-release with the files attached and builds a conda package.
+release with the files attached and builds a conda package. The workflow
+uploads the conda package to anaconda.org only if the repository secret
+`ANACONDA_API_TOKEN` is set. Make the token on anaconda.org (Settings,
+Access) with the permission to upload. A new token is necessary when the
+old one expires or anaconda.org revokes it.
 
 ## Quick start
 
@@ -86,8 +121,11 @@ raise CodedError(code="APP-E-0001", name="HPGe-2")
 ```console
 python -m pip install -e ".[docs,test]"
 python -m pytest
+python -m pytest --doctest-modules src/annunciator
 python -m annunciator lint src
 ```
+
+The release workflow runs the same tests and doctests on the built wheel.
 
 If PyCharm or another IDE cannot find the modules of the editable install,
 add `--config-settings editable_mode=compat` to the `pip install` command.
