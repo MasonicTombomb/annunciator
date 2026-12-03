@@ -305,7 +305,8 @@ class StructuredLogger:
         with _OCCURRENCES_LOCK:
             item = _OCCURRENCES.setdefault(name, [0, None, 0, 0])
             item[0] += 1
-        return item
+            # Read the count in the lock: another thread can change it.
+            return item, item[0]
 
     def once(
         self,
@@ -339,8 +340,8 @@ class StructuredLogger:
         bool
             ``True`` if the logger recorded the message.
         """
-        item = self._occurrence(key, message, kwargs.get("code"))
-        if item[0] > 1:
+        item, count = self._occurrence(key, message, kwargs.get("code"))
+        if count > 1:
             with _OCCURRENCES_LOCK:
                 item[3] += 1
             return False
@@ -382,13 +383,13 @@ class StructuredLogger:
         bool
             ``True`` if the logger recorded the message.
         """
-        item = self._occurrence(key, message, kwargs.get("code"))
-        if (item[0] - 1) % max(int(interval), 1) != 0:
+        item, count = self._occurrence(key, message, kwargs.get("code"))
+        if (count - 1) % max(int(interval), 1) != 0:
             with _OCCURRENCES_LOCK:
                 item[3] += 1
             return False
         kwargs["stacklevel"] = kwargs.get("stacklevel", 1) + 1
-        kwargs.setdefault("occurrence", item[0])
+        kwargs.setdefault("occurrence", count)
         self.log(severity, message, *args, **kwargs)
         return True
 
@@ -426,7 +427,7 @@ class StructuredLogger:
         bool
             ``True`` if the logger recorded the message.
         """
-        item = self._occurrence(key, message, kwargs.get("code"))
+        item, _ = self._occurrence(key, message, kwargs.get("code"))
         now = time.monotonic()
         with _OCCURRENCES_LOCK:
             if item[1] is not None and now - item[1] < seconds:
