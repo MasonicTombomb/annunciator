@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Union
 
+from .catalogue import CODE_PATTERN
 from .errors import DataError
 from .events import Event, json_default
 from .levels import Severity, SeverityLike
@@ -439,7 +440,10 @@ class RunComparison:
         """
         if self.new_failures:
             return True
-        return any(_code_letter(code) in "WEC" for code in self.new_codes)
+        # A code without the catalogue format has no severity letter.
+        return any(
+            _code_letter(code) in ("W", "E", "C") for code in self.new_codes
+        )
 
     @property
     def identical(self) -> bool:
@@ -507,8 +511,8 @@ class RunComparison:
 
 
 def _code_letter(code: str) -> str:
-    parts = code.split("-")
-    return parts[1] if len(parts) == 3 else ""
+    match = CODE_PATTERN.match(code)
+    return match.group("letter") if match else ""
 
 
 def compare_runs(

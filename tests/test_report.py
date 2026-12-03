@@ -18,3 +18,11 @@ def test_csv_cells_cannot_start_a_formula(tmp_path):
     assert rows[0]["message"] == '\'=HYPERLINK("http://example.com","open")'
     assert rows[0]["logger"] == "'@demo"
     assert rows[1]["message"] == "The pressure is normal."
+
+
+def test_new_code_without_catalogue_format_is_not_a_regression():
+    from annunciator.report import compare_runs
+
+    first = [Event("INFO", "start")]
+    assert not compare_runs(first, first + [Event("INFO", "b", code="DB-TIMEOUT")]).regression
+    assert compare_runs(first, first + [Event("WARNING", "w", code="APP-W-0001")]).regression
