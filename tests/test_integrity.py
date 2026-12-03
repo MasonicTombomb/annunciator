@@ -35,3 +35,16 @@ def test_changed_record_fails_the_check(tmp_path):
     result = verify_chain(path)
     assert not result.ok
     assert result.problems[0] == (2, "the contents were changed")
+
+
+def test_file_without_chain_data_at_the_end_starts_a_new_chain(tmp_path):
+    from annunciator.integrity import GENESIS, _last_link
+
+    path = tmp_path / "run.jsonl"
+    _write(path, "chained")
+    # Records without chain data after the chain: the reader must stop at
+    # the last record and not search the whole file for older chain data.
+    with path.open("a", encoding="utf-8") as stream:
+        for number in range(2000):
+            stream.write('{"message": "plain %d", "pad": "%s"}\n' % (number, "x" * 100))
+    assert _last_link(path) == (0, GENESIS)

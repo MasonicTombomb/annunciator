@@ -100,7 +100,8 @@ def _last_link(path: Path) -> Tuple[int, str]:
             end = stream.seek(0, os.SEEK_END)
             while True:
                 # A record can be longer than the block: read more until a
-                # complete record is found.
+                # complete record is found. That record decides: a file
+                # without chain data is not read to its start.
                 start = max(end - block, 0)
                 stream.seek(start)
                 lines = stream.read(end - start).splitlines()
@@ -108,10 +109,14 @@ def _last_link(path: Path) -> Tuple[int, str]:
                     lines = lines[1:]  # the first line can be incomplete
                 for line in reversed(lines):
                     try:
-                        chain = json.loads(line).get("chain")
+                        data = json.loads(line)
+                    except ValueError:
+                        continue  # an empty or incomplete line
+                    try:
+                        chain = data["chain"]
                         return int(chain["seq"]), str(chain["hash"])
-                    except (ValueError, TypeError, KeyError, AttributeError):
-                        continue
+                    except (TypeError, KeyError, ValueError):
+                        return 0, GENESIS
                 if start == 0:
                     return 0, GENESIS
                 block *= 4
