@@ -339,9 +339,11 @@ def select_events(
         Keep only the events with an exception that has this
         fingerprint.
     since
-        Keep only the events at or after this time.
+        Keep only the events at or after this time. A time without a
+        time zone is UTC.
     until
-        Keep only the events at or before this time.
+        Keep only the events at or before this time. A time without a
+        time zone is UTC.
 
     Notes
     -----
@@ -350,6 +352,11 @@ def select_events(
     floor = None if minimum is None else Severity.coerce(minimum)
     ceiling = None if maximum is None else Severity.coerce(maximum)
     needle = text.lower() if text else None
+    # The events have times in UTC with a time zone.
+    if since is not None and since.tzinfo is None:
+        since = since.replace(tzinfo=_dt.timezone.utc)
+    if until is not None and until.tzinfo is None:
+        until = until.replace(tzinfo=_dt.timezone.utc)
     for event in events:
         if floor is not None and event.severity < floor:
             continue
