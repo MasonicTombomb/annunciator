@@ -48,3 +48,32 @@ def test_file_without_chain_data_at_the_end_starts_a_new_chain(tmp_path):
         for number in range(2000):
             stream.write('{"message": "plain %d", "pad": "%s"}\n' % (number, "x" * 100))
     assert _last_link(path) == (0, GENESIS)
+
+
+def test_plain_text_log_starts_a_new_chain_after_one_block(tmp_path, monkeypatch):
+    from annunciator.integrity import GENESIS, _last_link
+
+    path = tmp_path / "run.log"
+    path.write_text("2026-12-03 10:00:00 INFO The run started.\n" * 20000, encoding="utf-8")
+    sizes = []
+    real_open = type(path).open
+
+    def counting_open(self, *args, **kwargs):
+        stream = real_open(self, *args, **kwargs)
+        real_read = stream.read
+        stream.read = lambda size=-1: sizes.append(size) or real_read(size)
+        return stream
+
+    monkeypatch.setattr(type(path), "open", counting_open)
+    assert _last_link(path) == (0, GENESIS)
+    assert sizes == [65536]
+
+
+def test_incomplete_last_line_is_ignored(tmp_path):
+    from annunciator.integrity import _last_link
+
+    path = tmp_path / "run.jsonl"
+    _write(path, "chained")
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write('{"message": "a write that st')
+    assert _last_link(path)[0] == 1
