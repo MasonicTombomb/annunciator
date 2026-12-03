@@ -286,6 +286,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     except CodedError as error:
         print(error.describe(), file=sys.stderr)
         return error.exit_code
+    except UnicodeDecodeError as error:
+        # The log files and catalogues must be UTF-8 text.
+        print(f"The file is not UTF-8 text: {error}", file=sys.stderr)
+        return 65
     except (ImportError, OSError) as error:
         print(f"{type(error).__name__}: {error}", file=sys.stderr)
         return 66
