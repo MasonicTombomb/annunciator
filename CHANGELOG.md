@@ -1,5 +1,39 @@
 # Change record
 
+## 1.1.5 (2026-12-03)
+
+Fixed:
+
+- Redaction: the redaction filter now also cleans the context data of a
+  coded exception (`with_context(...)`). With `redact_patterns`, it also
+  cleans the exception text and the traceback. Before, a
+  `CodedError(...).with_context(password=...)` wrote the password to the
+  log.
+- With `asynchronous=True` and in worker processes, events keep the
+  context data of a coded exception. Before, these fields were lost.
+- `file_chain`: after a restart, the chain continues correctly when the
+  last record of the file is larger than 64 KiB. Before, the chain started
+  again at sequence number 1 and `annunciator verify` reported a file that
+  nobody changed as failed.
+- `once` and `every`: when two threads call at the same time, the logger
+  records the message one time. Before, it could record the message no
+  times.
+- CSV export (`export_csv`, `annunciator view --csv`): a cell that starts
+  with `=`, `+`, `-`, `@`, a tab or a carriage return gets `'` before it.
+  Thus a spreadsheet does not run log text as a formula.
+
+Changed:
+
+- The release workflow runs the tests and the doctests on the installed
+  wheel on all platforms before it publishes.
+- Removed the unused internal helper `filters._decision`.
+
+Added:
+
+- Tests of redaction, the log chain, `once` with threads and the CSV
+  export.
+- User manual ANN-UM-001, Issue 6.
+
 ## 1.1.4 (2026-11-20)
 
 Fixed:

@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="author" title="About these documents" href="../../about.html"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <link rel="shortcut icon" href="../../_static/favicon.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>annunciator.report - annunciator 1.1.4 User Manual (ANN-UM-001)</title>
+        <title>annunciator.report - annunciator 1.1.5 User Manual (ANN-UM-001)</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -308,7 +308,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">annunciator 1.1.4 User Manual (ANN-UM-001)</div></a>
+      <a href="../../index.html"><div class="brand">annunciator 1.1.5 User Manual (ANN-UM-001)</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -333,8 +333,8 @@
 </div>
 <span class="ann-nameplate">
   <span class="ann-nameplate-title">User Manual</span>
-  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 5</span>
-  <span class="ann-nameplate-data">Software version 1.1.4</span>
+  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 6</span>
+  <span class="ann-nameplate-data">Software version 1.1.5</span>
 </span>
 
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -699,13 +699,21 @@
 <span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_cell</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the text of a CSV cell that a spreadsheet does not calculate."""</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="s2">""</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">"'"</span> <span class="o">+</span> <span class="n">text</span> <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"="</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"@"</span><span class="p">,</span> <span class="s2">"</span><span class="se">\t</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"</span><span class="se">\r</span><span class="s2">"</span><span class="p">))</span> <span class="k">else</span> <span class="n">text</span>
+
+
 <div class="viewcode-block" id="export_csv">
 <a class="viewcode-back" href="../../ref_api.html#annunciator.report.export_csv">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">export_csv</span><span class="p">(</span><span class="n">events</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Event</span><span class="p">],</span> <span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Write events to a CSV file.</span>
 
 <span class="sd">    The file has one row for each event. The column ``fields`` contains</span>
-<span class="sd">    the structured fields as JSON text.</span>
+<span class="sd">    the structured fields as JSON text. If a text starts with ``=``, ``+``,</span>
+<span class="sd">    ``-``, ``@``, a tab or a carriage return, the function adds ``'``</span>
+<span class="sd">    before it. Thus a spreadsheet does not calculate the text as a formula.</span>
 
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
@@ -720,7 +728,7 @@
             <span class="n">data</span> <span class="o">=</span> <span class="n">event</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
             <span class="n">exc</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"exception"</span><span class="p">,</span> <span class="p">{})</span>
             <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">(</span>
-                <span class="p">[</span>
+                <span class="n">_cell</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">[</span>
                     <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"timestamp"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
                     <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"severity"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
                     <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"code"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
@@ -1030,7 +1038,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on 2026-11-20</div>
+              Last updated on 2026-12-03</div>
           </div>
           <div class="right-details">
             
@@ -1045,7 +1053,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=00f267c6"></script>
+</div><script src="../../_static/documentation_options.js?v=a48ae3df"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

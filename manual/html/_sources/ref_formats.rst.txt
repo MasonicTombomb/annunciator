@@ -251,6 +251,10 @@ with one row for each event. The columns are, in this sequence:
 ``remedy``, ``exception_type``, ``exception_message``, ``fields``. The
 column ``fields`` contains the structured fields as JSON text.
 
+If the text of a cell starts with ``=``, ``+``, ``-``, ``@``, a tab or a
+carriage return, the function adds ``'`` before the text. Thus a spreadsheet
+does not calculate the text as a formula.
+
 Run manifest
 ------------
 

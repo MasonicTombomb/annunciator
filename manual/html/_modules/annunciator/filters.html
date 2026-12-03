@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="author" title="About these documents" href="../../about.html"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <link rel="shortcut icon" href="../../_static/favicon.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>annunciator.filters - annunciator 1.1.4 User Manual (ANN-UM-001)</title>
+        <title>annunciator.filters - annunciator 1.1.5 User Manual (ANN-UM-001)</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -308,7 +308,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">annunciator 1.1.4 User Manual (ANN-UM-001)</div></a>
+      <a href="../../index.html"><div class="brand">annunciator 1.1.5 User Manual (ANN-UM-001)</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -333,8 +333,8 @@
 </div>
 <span class="ann-nameplate">
   <span class="ann-nameplate-title">User Manual</span>
-  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 5</span>
-  <span class="ann-nameplate-data">Software version 1.1.4</span>
+  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 6</span>
+  <span class="ann-nameplate-data">Software version 1.1.5</span>
 </span>
 
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -433,6 +433,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">dataclasses</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">fnmatch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
@@ -441,6 +442,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Pattern</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.context</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_context</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExceptionInfo</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.levels</span><span class="w"> </span><span class="kn">import</span> <span class="n">Severity</span><span class="p">,</span> <span class="n">SeverityLike</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
@@ -466,16 +468,6 @@
     <span class="s2">"credential"</span><span class="p">,</span>
     <span class="s2">"private_key"</span><span class="p">,</span>
 <span class="p">)</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_decision</span><span class="p">(</span><span class="n">record</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">LogRecord</span><span class="p">,</span> <span class="n">owner</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Return the store of filter decisions of a record.</span>
-
-<span class="sd">    A filter with state must give the same answer when two handlers send</span>
-<span class="sd">    the same record to it.</span>
-<span class="sd">    """</span>
-    <span class="n">store</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"_ann_decisions"</span><span class="p">,</span> <span class="p">{})</span>
-    <span class="k">return</span> <span class="n">store</span>
 
 
 <div class="viewcode-block" id="ContextFilter">
@@ -584,8 +576,10 @@
 <span class="w">    </span><span class="sd">"""Filter that removes secret data from records.</span>
 
 <span class="sd">    The filter replaces the value of each field that has a secret name.</span>
-<span class="sd">    It also replaces each part of the message text that agrees with a</span>
-<span class="sd">    pattern. The filter accepts all records.</span>
+<span class="sd">    This includes the context data of a coded exception. It also</span>
+<span class="sd">    replaces each part of the message text, of the exception text and of</span>
+<span class="sd">    the traceback that agrees with a pattern. The filter accepts all</span>
+<span class="sd">    records.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -635,10 +629,25 @@
 <a class="viewcode-back" href="../../ref_api.html#annunciator.filters.RedactionFilter.filter">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">filter</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">LogRecord</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Remove the secret data and return ``True``."""</span>
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ann_fields"</span><span class="p">,</span> <span class="s2">"ann_context"</span><span class="p">,</span> <span class="s2">"ann_locals"</span><span class="p">):</span>
+        <span class="n">exc</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">exc_info</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">record</span><span class="o">.</span><span class="n">exc_info</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">context</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="s2">"context"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="s2">"ann_exc_context"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span>
+            <span class="n">context</span><span class="p">,</span> <span class="nb">dict</span>
+        <span class="p">):</span>
+            <span class="n">record</span><span class="o">.</span><span class="n">ann_exc_context</span> <span class="o">=</span> <span class="n">context</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ann_fields"</span><span class="p">,</span> <span class="s2">"ann_context"</span><span class="p">,</span> <span class="s2">"ann_locals"</span><span class="p">,</span> <span class="s2">"ann_exc_context"</span><span class="p">):</span>
             <span class="n">data</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">data</span><span class="p">:</span>
                 <span class="nb">setattr</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_scrub</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+        <span class="n">info</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="s2">"ann_exception"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="ne">BaseException</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">patterns</span><span class="p">:</span>
+            <span class="n">info</span> <span class="o">=</span> <span class="n">ExceptionInfo</span><span class="o">.</span><span class="n">from_exception</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">info</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">patterns</span><span class="p">:</span>
+            <span class="n">record</span><span class="o">.</span><span class="n">ann_exception</span> <span class="o">=</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+                <span class="n">info</span><span class="p">,</span>
+                <span class="n">message</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_scrub_text</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">message</span><span class="p">),</span>
+                <span class="n">traceback</span><span class="o">=</span><span class="n">info</span><span class="o">.</span><span class="n">traceback</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_scrub_text</span><span class="p">(</span><span class="n">info</span><span class="o">.</span><span class="n">traceback</span><span class="p">),</span>
+            <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">patterns</span><span class="p">:</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">message</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">getMessage</span><span class="p">()</span>
@@ -702,7 +711,8 @@
 <span class="w">        </span><span class="sd">"""Return ``False`` for an equal record in the time window."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">exempt_from</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">record</span><span class="o">.</span><span class="n">levelno</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exempt_from</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">True</span>
-        <span class="n">decisions</span> <span class="o">=</span> <span class="n">_decision</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+        <span class="c1"># Give the same answer when two handlers send the same record.</span>
+        <span class="n">decisions</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"_ann_decisions"</span><span class="p">,</span> <span class="p">{})</span>
         <span class="k">if</span> <span class="nb">id</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="ow">in</span> <span class="n">decisions</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">decisions</span><span class="p">[</span><span class="nb">id</span><span class="p">(</span><span class="bp">self</span><span class="p">)]</span>
         <span class="k">try</span><span class="p">:</span>
@@ -787,7 +797,8 @@
 <span class="w">        </span><span class="sd">"""Return ``False`` if no token is available."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">exempt_from</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">record</span><span class="o">.</span><span class="n">levelno</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">exempt_from</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">True</span>
-        <span class="n">decisions</span> <span class="o">=</span> <span class="n">_decision</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+        <span class="c1"># Give the same answer when two handlers send the same record.</span>
+        <span class="n">decisions</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="vm">__dict__</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"_ann_decisions"</span><span class="p">,</span> <span class="p">{})</span>
         <span class="k">if</span> <span class="nb">id</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="ow">in</span> <span class="n">decisions</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">decisions</span><span class="p">[</span><span class="nb">id</span><span class="p">(</span><span class="bp">self</span><span class="p">)]</span>
         <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span><span class="p">:</span>
@@ -899,7 +910,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on 2026-11-20</div>
+              Last updated on 2026-12-03</div>
           </div>
           <div class="right-details">
             
@@ -914,7 +925,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=00f267c6"></script>
+</div><script src="../../_static/documentation_options.js?v=a48ae3df"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
