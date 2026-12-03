@@ -261,11 +261,19 @@ _CSV_COLUMNS = (
 )
 
 
+def _cell(value: Any) -> str:
+    """Return the text of a CSV cell that a spreadsheet does not calculate."""
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(("=", "+", "-", "@", "\t", "\r")) else text
+
+
 def export_csv(events: Iterable[Event], path: Union[str, Path]) -> int:
     """Write events to a CSV file.
 
     The file has one row for each event. The column ``fields`` contains
-    the structured fields as JSON text.
+    the structured fields as JSON text. If a text starts with ``=``, ``+``,
+    ``-``, ``@``, a tab or a carriage return, the function adds ``'``
+    before it. Thus a spreadsheet does not calculate the text as a formula.
 
     Returns
     -------
@@ -280,7 +288,7 @@ def export_csv(events: Iterable[Event], path: Union[str, Path]) -> int:
             data = event.to_dict()
             exc = data.get("exception", {})
             writer.writerow(
-                [
+                _cell(value) for value in [
                     data.get("timestamp", ""),
                     data.get("severity", ""),
                     data.get("code", ""),
