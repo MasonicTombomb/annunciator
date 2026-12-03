@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="author" title="About these documents" href="../../about.html"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <link rel="shortcut icon" href="../../_static/favicon.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>annunciator.report - annunciator 1.1.6 User Manual (ANN-UM-001)</title>
+        <title>annunciator.report - annunciator 1.1.7 User Manual (ANN-UM-001)</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -308,7 +308,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">annunciator 1.1.6 User Manual (ANN-UM-001)</div></a>
+      <a href="../../index.html"><div class="brand">annunciator 1.1.7 User Manual (ANN-UM-001)</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -333,8 +333,8 @@
 </div>
 <span class="ann-nameplate">
   <span class="ann-nameplate-title">User Manual</span>
-  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 7</span>
-  <span class="ann-nameplate-data">Software version 1.1.6</span>
+  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 8</span>
+  <span class="ann-nameplate-data">Software version 1.1.7</span>
 </span>
 
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -441,6 +441,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">.catalogue</span><span class="w"> </span><span class="kn">import</span> <span class="n">CODE_PATTERN</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">Event</span><span class="p">,</span> <span class="n">json_default</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.levels</span><span class="w"> </span><span class="kn">import</span> <span class="n">Severity</span><span class="p">,</span> <span class="n">SeverityLike</span>
@@ -781,9 +782,11 @@
 <span class="sd">        Keep only the events with an exception that has this</span>
 <span class="sd">        fingerprint.</span>
 <span class="sd">    since</span>
-<span class="sd">        Keep only the events at or after this time.</span>
+<span class="sd">        Keep only the events at or after this time. A time without a</span>
+<span class="sd">        time zone is UTC.</span>
 <span class="sd">    until</span>
-<span class="sd">        Keep only the events at or before this time.</span>
+<span class="sd">        Keep only the events at or before this time. A time without a</span>
+<span class="sd">        time zone is UTC.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -792,6 +795,11 @@
     <span class="n">floor</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">minimum</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">Severity</span><span class="o">.</span><span class="n">coerce</span><span class="p">(</span><span class="n">minimum</span><span class="p">)</span>
     <span class="n">ceiling</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">maximum</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">Severity</span><span class="o">.</span><span class="n">coerce</span><span class="p">(</span><span class="n">maximum</span><span class="p">)</span>
     <span class="n">needle</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">if</span> <span class="n">text</span> <span class="k">else</span> <span class="kc">None</span>
+    <span class="c1"># The events have times in UTC with a time zone.</span>
+    <span class="k">if</span> <span class="n">since</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">since</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">since</span> <span class="o">=</span> <span class="n">since</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="n">_dt</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">until</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">until</span><span class="o">.</span><span class="n">tzinfo</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">until</span> <span class="o">=</span> <span class="n">until</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">tzinfo</span><span class="o">=</span><span class="n">_dt</span><span class="o">.</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">floor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">event</span><span class="o">.</span><span class="n">severity</span> <span class="o">&lt;</span> <span class="n">floor</span><span class="p">:</span>
             <span class="k">continue</span>
@@ -888,7 +896,10 @@
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">new_failures</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">True</span>
-        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">_code_letter</span><span class="p">(</span><span class="n">code</span><span class="p">)</span> <span class="ow">in</span> <span class="s2">"WEC"</span> <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">new_codes</span><span class="p">)</span>
+        <span class="c1"># A code without the catalogue format has no severity letter.</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="n">_code_letter</span><span class="p">(</span><span class="n">code</span><span class="p">)</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"W"</span><span class="p">,</span> <span class="s2">"E"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">)</span> <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">new_codes</span>
+        <span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">identical</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
@@ -963,8 +974,8 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_code_letter</span><span class="p">(</span><span class="n">code</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="n">parts</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">parts</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="s2">""</span>
+    <span class="n">match</span> <span class="o">=</span> <span class="n">CODE_PATTERN</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="s2">"letter"</span><span class="p">)</span> <span class="k">if</span> <span class="n">match</span> <span class="k">else</span> <span class="s2">""</span>
 
 
 <div class="viewcode-block" id="compare_runs">
@@ -1053,7 +1064,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=937269b5"></script>
+</div><script src="../../_static/documentation_options.js?v=370aedac"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

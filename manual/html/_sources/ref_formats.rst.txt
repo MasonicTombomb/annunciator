@@ -298,7 +298,9 @@ same data to a JSON file, with the result of the run.
      - The login name. Only with ``include_user``.
 
 The file of ``save_manifest`` also contains the keys ``run``, ``run_id``,
-``status``, ``elapsed``, ``errors`` and ``warnings``.
+``status``, ``elapsed``, ``errors`` and ``warnings``. The value of ``status``
+is ``completed``, ``failed`` or ``interrupted``. A run is ``interrupted``
+when the user stopped it, for example with Ctrl+C.
 
 HTML report
 -----------

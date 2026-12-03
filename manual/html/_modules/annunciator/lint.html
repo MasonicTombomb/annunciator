@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="author" title="About these documents" href="../../about.html"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <link rel="shortcut icon" href="../../_static/favicon.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>annunciator.lint - annunciator 1.1.6 User Manual (ANN-UM-001)</title>
+        <title>annunciator.lint - annunciator 1.1.7 User Manual (ANN-UM-001)</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -308,7 +308,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">annunciator 1.1.6 User Manual (ANN-UM-001)</div></a>
+      <a href="../../index.html"><div class="brand">annunciator 1.1.7 User Manual (ANN-UM-001)</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -333,8 +333,8 @@
 </div>
 <span class="ann-nameplate">
   <span class="ann-nameplate-title">User Manual</span>
-  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 7</span>
-  <span class="ann-nameplate-data">Software version 1.1.6</span>
+  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 8</span>
+  <span class="ann-nameplate-data">Software version 1.1.7</span>
 </span>
 
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -480,6 +480,33 @@
 <span class="p">})</span>
 
 
+<span class="c1">#: The position of the message text in ``once``, ``every`` and ``throttle``.</span>
+<span class="n">_REPEAT_MESSAGE_INDEX</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"once"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"every"</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"throttle"</span><span class="p">:</span> <span class="mi">2</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_changing_key</span><span class="p">(</span><span class="n">node</span><span class="p">:</span> <span class="n">ast</span><span class="o">.</span><span class="n">Call</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return ``True`` for ``once``, ``every`` or ``throttle`` without ``key``</span>
+<span class="sd">    and with a message text that the program makes at run time.</span>
+
+<span class="sd">    The default key is the message text. An f-string makes a new key for</span>
+<span class="sd">    each call. Then the method does not limit the records, and the table of</span>
+<span class="sd">    keys becomes larger until the process stops.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">func</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Attribute</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="n">_REPEAT_MESSAGE_INDEX</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">func</span><span class="o">.</span><span class="n">attr</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">arg</span> <span class="o">==</span> <span class="s2">"key"</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">keywords</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+        <span class="p">(</span><span class="n">k</span><span class="o">.</span><span class="n">value</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">node</span><span class="o">.</span><span class="n">keywords</span> <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">arg</span> <span class="o">==</span> <span class="s2">"message"</span><span class="p">),</span>
+        <span class="n">node</span><span class="o">.</span><span class="n">args</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">args</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">index</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">JoinedStr</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">BinOp</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Call</span><span class="p">))</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">JoinedStr</span><span class="p">)</span>
+        <span class="ow">and</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">FormattedValue</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">message</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>
+    <span class="p">)</span>
+
+
 <div class="viewcode-block" id="LintFinding">
 <a class="viewcode-back" href="../../ref_api.html#annunciator.lint.LintFinding">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -493,8 +520,8 @@
 <span class="sd">    line : int</span>
 <span class="sd">        The line number, or 0 for ``unused``.</span>
 <span class="sd">    kind : str</span>
-<span class="sd">        ``"undefined"``, ``"missing-field"``, ``"unused"`` or</span>
-<span class="sd">        ``"syntax"``.</span>
+<span class="sd">        ``"undefined"``, ``"missing-field"``, ``"changing-key"``,</span>
+<span class="sd">        ``"unused"`` or ``"syntax"``.</span>
 <span class="sd">    code : str</span>
 <span class="sd">        The message code.</span>
 <span class="sd">    detail : str</span>
@@ -672,6 +699,13 @@
         <span class="n">reported</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">ast</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="n">tree</span><span class="p">):</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Call</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">_changing_key</span><span class="p">(</span><span class="n">node</span><span class="p">):</span>
+                    <span class="n">findings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+                        <span class="n">LintFinding</span><span class="p">(</span>
+                            <span class="nb">str</span><span class="p">(</span><span class="n">file</span><span class="p">),</span> <span class="n">node</span><span class="o">.</span><span class="n">lineno</span><span class="p">,</span> <span class="s2">"changing-key"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">,</span>
+                            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_callee_name</span><span class="p">(</span><span class="n">node</span><span class="p">)</span><span class="si">}</span><span class="s2">() needs key= for this message text"</span><span class="p">,</span>
+                        <span class="p">)</span>
+                    <span class="p">)</span>
                 <span class="n">call_code</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
                 <span class="n">is_event</span> <span class="o">=</span> <span class="p">(</span>
                     <span class="nb">isinstance</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">func</span><span class="p">,</span> <span class="n">ast</span><span class="o">.</span><span class="n">Attribute</span><span class="p">)</span>
@@ -777,7 +811,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=937269b5"></script>
+</div><script src="../../_static/documentation_options.js?v=370aedac"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

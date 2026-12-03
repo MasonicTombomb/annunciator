@@ -6,7 +6,7 @@
 <link rel="author" title="About these documents" href="about.html"><link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="6.5. Command-line interface" href="ref_cli.html"><link rel="prev" title="6.3. Error classes and warning classes" href="ref_errors.html">
 
     <link rel="shortcut icon" href="_static/favicon.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>6.4. Record formats and file formats - annunciator 1.1.6 User Manual (ANN-UM-001)</title>
+        <title>6.4. Record formats and file formats - annunciator 1.1.7 User Manual (ANN-UM-001)</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -309,7 +309,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">annunciator 1.1.6 User Manual (ANN-UM-001)</div></a>
+      <a href="index.html"><div class="brand">annunciator 1.1.7 User Manual (ANN-UM-001)</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -334,8 +334,8 @@
 </div>
 <span class="ann-nameplate">
   <span class="ann-nameplate-title">User Manual</span>
-  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 7</span>
-  <span class="ann-nameplate-data">Software version 1.1.6</span>
+  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 8</span>
+  <span class="ann-nameplate-data">Software version 1.1.7</span>
 </span>
 
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
@@ -805,7 +805,9 @@ directory has changes that are not committed.</p></td>
 </table>
 </div>
 <p>The file of <code class="docutils literal notranslate"><span class="pre">save_manifest</span></code> also contains the keys <code class="docutils literal notranslate"><span class="pre">run</span></code>, <code class="docutils literal notranslate"><span class="pre">run_id</span></code>,
-<code class="docutils literal notranslate"><span class="pre">status</span></code>, <code class="docutils literal notranslate"><span class="pre">elapsed</span></code>, <code class="docutils literal notranslate"><span class="pre">errors</span></code> and <code class="docutils literal notranslate"><span class="pre">warnings</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">status</span></code>, <code class="docutils literal notranslate"><span class="pre">elapsed</span></code>, <code class="docutils literal notranslate"><span class="pre">errors</span></code> and <code class="docutils literal notranslate"><span class="pre">warnings</span></code>. The value of <code class="docutils literal notranslate"><span class="pre">status</span></code>
+is <code class="docutils literal notranslate"><span class="pre">completed</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code> or <code class="docutils literal notranslate"><span class="pre">interrupted</span></code>. A run is <code class="docutils literal notranslate"><span class="pre">interrupted</span></code>
+when the user stopped it, for example with Ctrl+C.</p>
 </section>
 <section id="html-report">
 <h2><span class="section-number">6.4.6. </span>HTML report<a class="headerlink" href="#html-report" title="Link to this heading">¶</a></h2>
@@ -890,7 +892,7 @@ events by default. The counts at the top of the page include all events.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=937269b5"></script>
+</div><script src="_static/documentation_options.js?v=370aedac"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

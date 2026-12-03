@@ -136,7 +136,8 @@ only records a warning.
      - A number is between a minimum and a maximum.
      - ``ANN-E-0601``, ``ANN-W-0611``
    * - ``check_finite``
-     - The data contain no NaN and no infinite values.
+     - The data contain no NaN and no infinite values. A text or ``None``
+       is not a finite number.
      - ``ANN-E-0602``, ``ANN-W-0612``
    * - ``check_type``
      - A value has a permitted type.

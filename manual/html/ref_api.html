@@ -6,7 +6,7 @@
 <link rel="author" title="About these documents" href="about.html"><link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="7. Messages and problem resolution" href="messages.html"><link rel="prev" title="6.5. Command-line interface" href="ref_cli.html">
 
     <link rel="shortcut icon" href="_static/favicon.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>6.6. Programming interface - annunciator 1.1.6 User Manual (ANN-UM-001)</title>
+        <title>6.6. Programming interface - annunciator 1.1.7 User Manual (ANN-UM-001)</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -309,7 +309,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">annunciator 1.1.6 User Manual (ANN-UM-001)</div></a>
+      <a href="index.html"><div class="brand">annunciator 1.1.7 User Manual (ANN-UM-001)</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -334,8 +334,8 @@
 </div>
 <span class="ann-nameplate">
   <span class="ann-nameplate-title">User Manual</span>
-  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 7</span>
-  <span class="ann-nameplate-data">Software version 1.1.6</span>
+  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 8</span>
+  <span class="ann-nameplate-data">Software version 1.1.7</span>
 </span>
 
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
@@ -4259,8 +4259,10 @@ before it. Thus a spreadsheet does not calculate the text as a formula.</p>
 Letter case is not important.</p></li>
 <li><p><strong>fingerprint</strong> (<em>str</em><em> | </em><em>None</em>) – Keep only the events with an exception that has this
 fingerprint.</p></li>
-<li><p><strong>since</strong> (<em>datetime</em><em> | </em><em>None</em>) – Keep only the events at or after this time.</p></li>
-<li><p><strong>until</strong> (<em>datetime</em><em> | </em><em>None</em>) – Keep only the events at or before this time.</p></li>
+<li><p><strong>since</strong> (<em>datetime</em><em> | </em><em>None</em>) – Keep only the events at or after this time. A time without a
+time zone is UTC.</p></li>
+<li><p><strong>until</strong> (<em>datetime</em><em> | </em><em>None</em>) – Keep only the events at or before this time. A time without a
+time zone is UTC.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -4875,7 +4877,9 @@ field <code class="docutils literal notranslate"><span class="pre">run_id</span>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="annunciator.provenance.Run.status">
 <span class="sig-name descname"><span class="pre">status</span></span><a class="headerlink" href="#annunciator.provenance.Run.status" title="Link to this definition">¶</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;running&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;completed&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;failed&quot;</span></code>.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;running&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;completed&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;failed&quot;</span></code> or
+<code class="docutils literal notranslate"><span class="pre">&quot;interrupted&quot;</span></code>. A run is <code class="docutils literal notranslate"><span class="pre">&quot;interrupted&quot;</span></code> when
+<code class="docutils literal notranslate"><span class="pre">KeyboardInterrupt</span></code> stops its <code class="docutils literal notranslate"><span class="pre">with</span></code> block.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>str</p>
@@ -5413,7 +5417,8 @@ the condition used.</p></li>
 <dd><p>Examine if all numbers are finite.</p>
 <p>The check fails if the data contain NaN or infinite values. It
 accepts one number, a sequence, a sequence of sequences or a NumPy
-array.</p>
+array. A text, <code class="docutils literal notranslate"><span class="pre">None</span></code> or a different object in the data is not a
+finite number: the check counts it as a failure.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -5579,8 +5584,8 @@ option <code class="docutils literal notranslate"><span class="pre">--import</sp
 <dl class="py attribute">
 <dt class="sig sig-object py" id="annunciator.lint.LintFinding.kind">
 <span class="sig-name descname"><span class="pre">kind</span></span><a class="headerlink" href="#annunciator.lint.LintFinding.kind" title="Link to this definition">¶</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;undefined&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;missing-field&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;unused&quot;</span></code> or
-<code class="docutils literal notranslate"><span class="pre">&quot;syntax&quot;</span></code>.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;undefined&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;missing-field&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;changing-key&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;unused&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;syntax&quot;</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>str</p>
@@ -6590,7 +6595,7 @@ this option for the module that defines your catalogue.</p>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=937269b5"></script>
+</div><script src="_static/documentation_options.js?v=370aedac"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>
