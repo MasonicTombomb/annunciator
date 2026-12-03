@@ -123,3 +123,29 @@ def test_double_star_fields_are_skipped(tmp_path):
 
 def test_own_source_is_clean():
     assert lint_paths([SOURCE], prefixes=["ANN"], unused=False) == []
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        'log.throttle(60, "INFO", f"Temperature {t}")',
+        'log.once("WARNING", "Value %s" % value)',
+        'log.every(10, "INFO", "Item {}".format(n))',
+        'log.once("INFO", message=f"Item {n}")',
+    ],
+)
+def test_changing_message_without_key_is_reported(tmp_path, call):
+    assert [kind for _, kind, _, _ in lint_source(tmp_path, call)] == ["changing-key"]
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        'log.throttle(60, "INFO", f"Temperature {t}", key="temperature")',
+        'log.throttle(60, "INFO", "Temperature %s", t)',
+        'log.once("INFO", MESSAGE)',
+        'log.once("INFO", f"fixed text")',
+    ],
+)
+def test_fixed_message_or_key_is_clean(tmp_path, call):
+    assert lint_source(tmp_path, call) == []
