@@ -82,6 +82,11 @@ Change record
        data in the context data, the text and the traceback of an
        exception. Changed :doc:`ref_formats`: the CSV export adds ``'``
        before a text that a spreadsheet can calculate as a formula.
+   * - 7
+     - 2026-12-03
+     - 1.1.6
+     - Changed the applicable software version to 1.1.6. Version 1.1.5 was
+       not released. The procedures did not change.
 
 Applicability
 -------------

@@ -1,6 +1,26 @@
 # Change record
 
-## 1.1.5 (2026-12-03)
+## 1.1.6 (2026-12-03)
+
+Version 1.1.6 contains all changes of 1.1.5. The release workflow of
+1.1.5 stopped before it published, so 1.1.5 is not on PyPI or conda.
+
+Fixed:
+
+- Release workflow: the doctest step installs `docutils` and runs all
+  doctests. Before, the step tried to ignore `sphinxext.py`, the ignore
+  did not apply in CI and the step stopped on all platforms.
+- `file_chain`: at the start, the chain continues from the last complete
+  record of the log file. If that record has no chain data, a new chain
+  starts. Before, for a log file without chain data, the library read the
+  whole file into memory.
+
+Added:
+
+- Test: a log file without chain data at the end starts a new chain.
+- User manual ANN-UM-001, Issue 7.
+
+## 1.1.5 (2026-12-03, not released)
 
 Fixed:
 
