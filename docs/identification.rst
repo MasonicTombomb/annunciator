@@ -75,6 +75,13 @@ Change record
        styles for the HTML form and the PDF form. The figures use the panel
        colours. Added the colours of cautions and notes to
        :doc:`about`, and a step for the logo to :doc:`installation`.
+   * - 6
+     - 2026-12-03
+     - 1.1.5
+     - Changed :doc:`proc_log`: the redaction filter also replaces secret
+       data in the context data, the text and the traceback of an
+       exception. Changed :doc:`ref_formats`: the CSV export adds ``'``
+       before a text that a spreadsheet can calculate as a formula.
 
 Applicability
 -------------

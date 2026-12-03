@@ -39,7 +39,7 @@ From GitHub (latest `main`, or a fixed tag):
 
 ```console
 python -m pip install "git+https://github.com/MasonicTombomb/annunciator.git"
-python -m pip install "git+https://github.com/MasonicTombomb/annunciator.git@v1.1.4"
+python -m pip install "git+https://github.com/MasonicTombomb/annunciator.git@v1.1.5"
 ```
 
 With uv: `uv pip install annunciator`. With conda (channel `MasonicTombomb`
@@ -94,7 +94,7 @@ add `--config-settings editable_mode=compat` to the `pip install` command.
 
 ## Documentation
 
-The built user manual (document ANN-UM-001, Issue 5, for version 1.1.4) is
+The built user manual (document ANN-UM-001, Issue 6, for version 1.1.5) is
 in the directory `manual` (PDF and HTML). Its source files are in the
 directory `docs`. Its structure follows ISO/IEC/IEEE 26514:2022. Its text
 follows the writing rules of ASD-STE100 Issue 9.

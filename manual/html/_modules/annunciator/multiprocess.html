@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="author" title="About these documents" href="../../about.html"><link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html">
 
     <link rel="shortcut icon" href="../../_static/favicon.svg"><!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>annunciator.multiprocess - annunciator 1.1.4 User Manual (ANN-UM-001)</title>
+        <title>annunciator.multiprocess - annunciator 1.1.5 User Manual (ANN-UM-001)</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -308,7 +308,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">annunciator 1.1.4 User Manual (ANN-UM-001)</div></a>
+      <a href="../../index.html"><div class="brand">annunciator 1.1.5 User Manual (ANN-UM-001)</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -333,8 +333,8 @@
 </div>
 <span class="ann-nameplate">
   <span class="ann-nameplate-title">User Manual</span>
-  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 5</span>
-  <span class="ann-nameplate-data">Software version 1.1.4</span>
+  <span class="ann-nameplate-data">ANN-UM-001 &middot; Issue 6</span>
+  <span class="ann-nameplate-data">Software version 1.1.5</span>
 </span>
 
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
@@ -490,7 +490,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">prepare</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">record</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">LogRecord</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">logging</span><span class="o">.</span><span class="n">LogRecord</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Make a record that a different process can read."""</span>
         <span class="n">record</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">prepare</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ann_fields"</span><span class="p">,</span> <span class="s2">"ann_context"</span><span class="p">,</span> <span class="s2">"ann_locals"</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ann_fields"</span><span class="p">,</span> <span class="s2">"ann_context"</span><span class="p">,</span> <span class="s2">"ann_locals"</span><span class="p">,</span> <span class="s2">"ann_exc_context"</span><span class="p">):</span>
             <span class="n">data</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="nb">setattr</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">_plain</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
@@ -599,7 +599,7 @@
             
             <a href="https://github.com/pradyunsg/furo">Furo</a>
             <div class="last-updated">
-              Last updated on 2026-11-20</div>
+              Last updated on 2026-12-03</div>
           </div>
           <div class="right-details">
             
@@ -614,7 +614,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=00f267c6"></script>
+</div><script src="../../_static/documentation_options.js?v=a48ae3df"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
