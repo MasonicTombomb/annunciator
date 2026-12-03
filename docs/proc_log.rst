@@ -112,8 +112,10 @@ Keep secret data out of the log
 .. caution::
 
    Do not put secret data in the message text. The redaction filter
-   replaces the values of fields that have secret names. It examines the
-   message text only for the patterns that you supply.
+   replaces the values of fields that have secret names. It also
+   replaces the values in the context data of a coded exception. It
+   examines the message text, the exception text and the traceback only
+   for the patterns that you supply.
 
 .. rubric:: Procedure
 

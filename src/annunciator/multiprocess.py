@@ -72,7 +72,7 @@ class ProcessQueueHandler(AsyncQueueHandler):
     def prepare(self, record: logging.LogRecord) -> logging.LogRecord:
         """Make a record that a different process can read."""
         record = super().prepare(record)
-        for name in ("ann_fields", "ann_context", "ann_locals"):
+        for name in ("ann_fields", "ann_context", "ann_locals", "ann_exc_context"):
             data = getattr(record, name, None)
             if data is not None:
                 setattr(record, name, _plain(data))
