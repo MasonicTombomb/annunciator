@@ -223,7 +223,13 @@ class AsyncQueueHandler(logging.handlers.QueueHandler):
             record.ann_context = get_context()
         exc = record.exc_info[1] if record.exc_info else None
         if isinstance(exc, BaseException):
-            record.ann_exception = ExceptionInfo.from_exception(exc)
+            if getattr(record, "ann_exception", None) is None:
+                record.ann_exception = ExceptionInfo.from_exception(exc)
+            context = getattr(exc, "context", None)
+            if getattr(record, "ann_exc_context", None) is None and isinstance(
+                context, dict
+            ):
+                record.ann_exc_context = dict(context)
             exc_code = getattr(exc, "code", None)
             if getattr(record, "ann_code", None) is None and exc_code:
                 record.ann_code = exc_code

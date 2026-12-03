@@ -19,6 +19,7 @@ True
 
 from __future__ import annotations
 
+import dataclasses
 import fnmatch
 import logging
 import re
@@ -27,6 +28,7 @@ import time
 from typing import Any, Callable, Dict, Iterable, Optional, Pattern, Sequence, Tuple, Union
 
 from .context import get_context
+from .events import ExceptionInfo
 from .levels import Severity, SeverityLike
 
 __all__ = [
@@ -150,8 +152,10 @@ class RedactionFilter(logging.Filter):
     """Filter that removes secret data from records.
 
     The filter replaces the value of each field that has a secret name.
-    It also replaces each part of the message text that agrees with a
-    pattern. The filter accepts all records.
+    This includes the context data of a coded exception. It also
+    replaces each part of the message text, of the exception text and of
+    the traceback that agrees with a pattern. The filter accepts all
+    records.
 
     Parameters
     ----------
@@ -199,10 +203,25 @@ class RedactionFilter(logging.Filter):
 
     def filter(self, record: logging.LogRecord) -> bool:
         """Remove the secret data and return ``True``."""
-        for name in ("ann_fields", "ann_context", "ann_locals"):
+        exc = record.exc_info[1] if record.exc_info else None
+        context = getattr(exc, "context", None)
+        if getattr(record, "ann_exc_context", None) is None and isinstance(
+            context, dict
+        ):
+            record.ann_exc_context = context
+        for name in ("ann_fields", "ann_context", "ann_locals", "ann_exc_context"):
             data = getattr(record, name, None)
             if data:
                 setattr(record, name, self._scrub(data))
+        info = getattr(record, "ann_exception", None)
+        if info is None and isinstance(exc, BaseException) and self.patterns:
+            info = ExceptionInfo.from_exception(exc)
+        if info is not None and self.patterns:
+            record.ann_exception = dataclasses.replace(
+                info,
+                message=self._scrub_text(info.message),
+                traceback=info.traceback and self._scrub_text(info.traceback),
+            )
         if self.patterns:
             try:
                 message = record.getMessage()

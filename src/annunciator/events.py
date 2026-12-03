@@ -382,8 +382,8 @@ class Event:
                 exception.fingerprint, captured,
             )
         exc_info = record.exc_info
-        if exception is None and exc_info and exc_info[1] is not None:
-            exc = exc_info[1]
+        exc = exc_info[1] if exc_info else None
+        if exception is None and exc is not None:
             if not record.exc_text:
                 record.exc_text = "".join(
                     traceback.format_exception(*exc_info)
@@ -396,14 +396,17 @@ class Event:
                 fingerprint=fingerprint(name, exc_info[2]),
                 locals=getattr(record, "ann_locals", None),
             )
-            if code is None and getattr(exc, "code", None):
-                code = exc.code
-                cause = cause or getattr(exc, "cause", "") or ""
-                remedy = remedy or getattr(exc, "remedy", "") or ""
+        if exc is not None and code is None and getattr(exc, "code", None):
+            code = exc.code
+            cause = cause or getattr(exc, "cause", "") or ""
+            remedy = remedy or getattr(exc, "remedy", "") or ""
+        # The redaction filter and the queue handlers put a copy here.
+        extra = getattr(record, "ann_exc_context", None)
+        if extra is None and exc is not None:
             extra = getattr(exc, "context", None)
-            if isinstance(extra, dict):
-                for key, value in extra.items():
-                    fields.setdefault(key, value)
+        if isinstance(extra, dict):
+            for key, value in extra.items():
+                fields.setdefault(key, value)
 
         try:
             message = record.getMessage()
