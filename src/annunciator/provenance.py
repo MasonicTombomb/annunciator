@@ -195,7 +195,9 @@ class Run:
     manifest : dict
         The manifest of the run.
     status : str
-        ``"running"``, ``"completed"`` or ``"failed"``.
+        ``"running"``, ``"completed"``, ``"failed"`` or
+        ``"interrupted"``. A run is ``"interrupted"`` when
+        ``KeyboardInterrupt`` stops its ``with`` block.
     """
 
     def __init__(
@@ -303,6 +305,8 @@ class Run:
     def __exit__(self, exc_type, exc, tb) -> bool:
         if exc is not None and isinstance(exc, (KeyboardInterrupt, SystemExit)):
             self.finish()
+            if isinstance(exc, KeyboardInterrupt):
+                self.status = "interrupted"
         else:
             self.finish(exc)
         return False
